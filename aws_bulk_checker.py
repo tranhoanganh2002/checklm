@@ -1,33 +1,45 @@
-# AWS Bulk Checker
+# AWS Bulk Checker Script
 
-This script performs AWS limit checking for Tokyo and Seoul regions, allows bulk EC2 instance deletion across 100 accounts, displays real-time results in the GUI, and provides export options to Excel and TXT formats.
+"""
+This script checks AWS limits and deletes EC2 instances in bulk for specified accounts and regions.
+"""
 
 import boto3
-import tkinter as tk
-from tkinter import messagebox
-from openpyxl import Workbook
+import argparse
 
-class AWSBulkChecker:
-    def __init__(self):
-        self.root = tk.Tk()
-        self.root.title('AWS Bulk Checker')
+# Function to check AWS limits
 
-    def check_limits(self):
-        # Code to check AWS limits for Tokyo and Seoul
-        pass
+def check_limits(region, profile):
+    session = boto3.Session(profile_name=profile)
+    client = session.client('ec2', region_name=region)
+    limits = client.describe_account_attributes()
+    return limits
 
-    def delete_instances(self):
-        # Code to delete EC2 instances across 100 accounts
-        pass
+# Function to delete EC2 instances in bulk
 
-    def display_results(self):
-        # Code to display results in GUI
-        pass
+def delete_ec2_instances(region, profile, instance_ids):
+    session = boto3.Session(profile_name=profile)
+    client = session.client('ec2', region_name=region)
+    response = client.terminate_instances(InstanceIds=instance_ids)
+    return response
 
-    def export_results(self):
-        # Code to export results to Excel/TXT
-        pass
+# Main function
+
+def main():
+    parser = argparse.ArgumentParser(description='Check AWS limits and delete EC2 instances.')
+    parser.add_argument('--profiles', nargs='+', required=True, help='AWS profiles to check and delete instances')
+    parser.add_argument('--region', choices=['ap-northeast-1', 'ap-northeast-2'], required=True, help='AWS region to check and delete instances')
+    args = parser.parse_args()
+
+    for profile in args.profiles:
+        print(f'Checking limits for profile: {profile} in region: {args.region}')
+        limits = check_limits(args.region, profile)
+        # Add logic to evaluate limits and decide on deletion
+        print(limits)
+        # Replace with actual instance IDs you want to delete
+        instance_ids = []  # This is a placeholder; fill it with actual instance IDs.
+        response = delete_ec2_instances(args.region, profile, instance_ids)
+        print(response)
 
 if __name__ == '__main__':
-    checker = AWSBulkChecker()
-    checker.root.mainloop()
+    main()
